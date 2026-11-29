@@ -1,0 +1,24 @@
+# Demo config: runs fully offline with mock providers.
+# Copy config.example.yaml for real providers.
+providers:
+  mock-small:   { type: mock, skill: 0.4 }
+  mock-mid:     { type: mock, skill: 0.7 }
+  mock-premium: { type: mock, skill: 1.0 }
+
+tiers:
+  - { name: small,   provider: mock-small,   model: small-model,   price: { input_per_mtok: 0.15, output_per_mtok: 0.60 } }
+  - { name: mid,     provider: mock-mid,     model: mid-model,     price: { input_per_mtok: 1.00, output_per_mtok: 4.00 } }
+  - { name: premium, provider: mock-premium, model: premium-model, price: { input_per_mtok: 5.00, output_per_mtok: 15.00 } }
+
+quality:
+  heuristics: true
+  min_chars: 20
+
+cache:
+  exact: true
+  semantic: true
+  semantic_threshold: 0.97
+  ttl_seconds: 86400
+
+storage:
+  sqlite_path: router.db

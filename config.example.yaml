@@ -1,0 +1,53 @@
+# Real-provider config. Copy to config.yaml and edit.
+# Model names and prices below are PLACEHOLDERS: fill in the models you use and the
+# current per-million-token prices from each provider's pricing page.
+
+providers:
+  openai:
+    type: openai
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+  gemini:                       # Gemini via its OpenAI-compatible endpoint
+    type: openai
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+  anthropic:
+    type: anthropic
+    api_key_env: ANTHROPIC_API_KEY
+  local:                        # Ollama / vLLM / any OpenAI-compatible server
+    type: openai
+    base_url: http://localhost:11434/v1
+
+# Cheapest first. The last tier is the "premium" baseline savings are measured against.
+tiers:
+  - name: small
+    provider: gemini
+    model: <your-small-fast-model>
+    price: { input_per_mtok: 0.10, output_per_mtok: 0.40 }
+    max_retries: 2
+  - name: mid
+    provider: openai
+    model: <your-mid-model>
+    price: { input_per_mtok: 1.00, output_per_mtok: 4.00 }
+  - name: premium
+    provider: anthropic
+    model: <your-best-model>
+    price: { input_per_mtok: 5.00, output_per_mtok: 15.00 }
+
+quality:
+  heuristics: true            # free: empty / hedging / invalid-JSON checks
+  min_chars: 20
+  judge:                      # optional LLM-as-judge on cheap-tier answers
+    provider: gemini
+    model: <your-small-fast-model>
+    threshold: 7              # 1-10; below this, escalate
+    price: { input_per_mtok: 0.10, output_per_mtok: 0.40 }
+
+cache:
+  exact: true
+  semantic: true
+  semantic_threshold: 0.97    # lower = more hits, more risk of a wrong cached answer
+  ttl_seconds: 86400
+
+storage:
+  sqlite_path: router.db

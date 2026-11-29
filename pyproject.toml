@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-cost-router"
+version = "0.1.0"
+description = "Cut LLM API spend with a cheap-to-premium model cascade, quality gates, caching and automatic fallback."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Naman Kaushik" }]
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27", "pydantic>=2.6", "pyyaml>=6", "fastapi>=0.110", "uvicorn>=0.29"]
+keywords = ["llm", "openai", "anthropic", "gemini", "router", "cost", "cache", "fallback"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.urls]
+Homepage = "https://namankaushik.me"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llm_router"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+testpaths = ["tests"]
