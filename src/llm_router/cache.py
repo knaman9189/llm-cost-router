@@ -16,8 +16,17 @@ from .providers import Message
 Embedder = Callable[[str], Sequence[float]]
 
 
+def content_text(content) -> str:
+    """Message content as plain text. OpenAI clients may send a list of parts or None."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    return " ".join(p.get("text", "") for p in content if isinstance(p, dict))
+
+
 def _normalize(messages: list[Message]) -> str:
-    return json.dumps([{"role": m["role"], "content": " ".join(m["content"].split()).lower()}
+    return json.dumps([{"role": m["role"], "content": " ".join(content_text(m.get("content")).split()).lower()}
                        for m in messages], sort_keys=True)
 
 
@@ -94,7 +103,7 @@ class SemanticCache(_SQLiteStore):
 
     @staticmethod
     def _text(messages: list[Message]) -> str:
-        return " ".join(m["content"] for m in messages if m["role"] != "assistant")
+        return " ".join(content_text(m.get("content")) for m in messages if m["role"] != "assistant")
 
     def get(self, messages: list[Message]) -> tuple[dict, float] | None:
         q = self.embed(self._text(messages))
