@@ -20,12 +20,23 @@ Most AI features send every request to the most capable (and most expensive) mod
 
 ## How it works
 
-```
-request ─► exact cache ─► semantic cache ─► Tier 1 (cheap) ─► quality gate ─┬─ pass ─► response
-              hit: $0        hit: $0                                        └─ fail ─► Tier 2 ─► gate ─► … ─► premium (always accepted)
-
-   provider error (429/5xx/timeout) ─► retry with exponential backoff + jitter ─► next tier
-   every attempt (including rejected ones) ─► cost ledger (actual vs premium-only baseline)
+```mermaid
+flowchart LR
+    A[Request] --> B{Exact cache}
+    B -- hit, $0 --> Z[Response]
+    B -- miss --> C{Semantic cache}
+    C -- hit, $0 --> Z
+    C -- miss --> D[Tier 1: cheap model]
+    D --> E{Quality gate}
+    E -- pass --> Z
+    E -- fail --> F[Tier 2: mid model]
+    F --> G{Quality gate}
+    G -- pass --> Z
+    G -- fail --> H[Premium model<br/>always accepted]
+    H --> Z
+    D -. 429 / 5xx / timeout .-> R[Retry with backoff<br/>then next tier]
+    R -.-> F
+    Z --> L[(Cost ledger<br/>actual vs premium-only)]
 ```
 
 | Piece | What it does |
