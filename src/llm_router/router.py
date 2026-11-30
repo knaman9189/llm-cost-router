@@ -137,8 +137,8 @@ class Router:
         if use_cache and self.exact_cache and (hit := self.exact_cache.get(key)):
             return self._finish(RouteResult(Completion(**hit["completion"]), 0.0, hit["baseline"],
                                             cache="exact"), started)
-        if use_cache and self.semantic_cache and (shit := self.semantic_cache.get(messages)):
-            hit, _score = shit
+        if use_cache and self.semantic_cache and (sem_hit := self.semantic_cache.get(messages)):
+            hit, _score = sem_hit
             return self._finish(RouteResult(Completion(**hit["completion"]), 0.0, hit["baseline"],
                                             cache="semantic"), started)
 
