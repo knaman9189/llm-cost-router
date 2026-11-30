@@ -47,9 +47,21 @@ def create_app(router: Router | None = None) -> FastAPI:
     app = FastAPI(title="LLM Cost Router", version="0.1.0")
     app.state.router = router
 
+    @app.get("/v1/models")
+    async def models() -> dict[str, Any]:
+        """Lets OpenAI SDKs and tools that list models before calling work unchanged."""
+        tiers = app.state.router.tiers
+        data = [{"id": "auto", "object": "model", "owned_by": "llm-cost-router"}]
+        data += [{"id": t.model, "object": "model", "owned_by": t.name} for t in tiers]
+        return {"object": "list", "data": data}
+
     @app.post("/v1/chat/completions")
     async def chat(req: ChatRequest) -> dict[str, Any]:
-        params = {k: v for k, v in (req.model_extra or {}).items() if k != "stream"}
+        extra = req.model_extra or {}
+        if extra.get("stream"):
+            # Previously `stream` was silently dropped and clients waited for SSE that never came.
+            raise HTTPException(400, detail={"error": "streaming is not supported yet; send stream=false"})
+        params = {k: v for k, v in extra.items() if k != "stream"}
         try:
             result = await app.state.router.chat(req.messages, **params)
         except AllTiersFailed as e:

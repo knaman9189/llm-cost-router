@@ -132,3 +132,16 @@ def test_openai_compatible_endpoint():
     assert body["x_router"]["served_by"] == "small-model"
     assert client.get("/stats").json()["requests"] == 1
     assert "LLM Cost Router" in client.get("/").text
+
+
+def test_models_endpoint_lists_auto_and_tiers():
+    router, _, _ = make_router()
+    ids = [m["id"] for m in TestClient(create_app(router)).get("/v1/models").json()["data"]]
+    assert ids == ["auto", "small-model", "big-model"]
+
+
+def test_stream_requests_are_rejected_clearly():
+    router, _, _ = make_router()
+    r = TestClient(create_app(router)).post("/v1/chat/completions",
+                                            json={"messages": msg("hi"), "stream": True})
+    assert r.status_code == 400 and "streaming" in r.text
